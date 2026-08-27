@@ -23,7 +23,7 @@
 #}
 {% if links %}
   <nav class="language-switcher" aria-label="{{ 'Language'|t }}">
-    <ul{{ attributes.addClass('language-switcher__list', 'flex', 'flex-row', 'items-center', 'gap-1', 'font-body', 'text-base') }}>
+    <ul{{ attributes.addClass('language-switcher__list', 'flex', 'flex-row', 'items-center', 'gap-1', 'text-base') }}>
       {% for item in links %}
         <li{{ item.attributes.addClass('language-switcher__item', 'flex') }}>
           {%- if item.link -%}
