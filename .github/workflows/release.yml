@@ -90,7 +90,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_GH }}
         run: |
-          git remote add gh https://github.com/deburca/hestehoj.git 2>/dev/null || true
+          git remote add gh "https://x-access-token:${GH_TOKEN}@github.com/deburca/hestehoj.git" 2>/dev/null || true
 
           # Find the local branch HEAD points to
           local_branch=$(git rev-parse --abbrev-ref HEAD)
@@ -105,8 +105,7 @@ jobs:
           else
             target_branch="main"
             [ -n "$remote_main" ] || target_branch="master"
-            # Push main branch (without tags to avoid conflicts with the release step)
+            # Push branch then tags separately (avoids conflicts with release step)
             git push gh "${local_branch}:${target_branch}" 2>&1 && echo "Branch synced to GitHub" || echo "Branch sync failed"
-            # Then push tags separately
             git push gh --tags 2>&1 && echo "Tags synced to GitHub" || echo "Tag sync failed"
           fi
