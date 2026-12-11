@@ -8,9 +8,11 @@ use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Breadcrumb\ChainBreadcrumbBuilderInterface;
 use Drupal\Core\Controller\TitleResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Extension\ThemeExtensionList;
 use Drupal\Core\Extension\ThemeSettingsProvider;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Messenger\MessengerTrait;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -81,7 +83,7 @@ final class ThemeHooks {
    * Implements hook_form_FORM_ID_alter().
    */
   #[Hook('form_system_theme_settings_alter')]
-  public function themeSettingsFormAlter(array &$form): void {
+  public function themeSettingsFormAlter(array &$form, FormStateInterface $form_state): void {
     $form['scheme'] = [
       '#type' => 'radios',
       '#title' => t('Color scheme'),
@@ -145,19 +147,18 @@ final class ThemeHooks {
     if ($route_name === 'entity.canvas_page.canonical' || str_starts_with($this->routeMatch->getRouteObject()?->getPath() ?? '', '/canvas/')) {
       $variables['rendered_by_canvas'] = TRUE;
     }
-    elseif ($route_name === 'entity.node.canonical' && $this->moduleHandler->moduleExists('canvas')) {
-      $node = $this->routeMatch->getParameter('node');
-      assert($node instanceof NodeInterface);
+    elseif ($this->moduleHandler->moduleExists('canvas') && preg_match('/^entity\.([^\n.]+)\.canonical$/', (string) $route_name, $matches)) {
+      $entity = $this->routeMatch->getParameter($matches[1]);
 
-      $variables['rendered_by_canvas'] = (bool) $this->entityTypeManager->getStorage('content_template')
+      $variables['rendered_by_canvas'] = $entity instanceof FieldableEntityInterface && $this->entityTypeManager->getStorage('content_template')
         ->getQuery()
         ->accessCheck(FALSE)
         ->count()
-        ->condition('content_entity_type_id', 'node')
-        ->condition('content_entity_type_bundle', $node->getType())
+        ->condition('content_entity_type_id', $entity->getEntityTypeId())
+        ->condition('content_entity_type_bundle', $entity->bundle())
         ->condition('content_entity_type_view_mode', 'full')
         ->condition('status', TRUE)
-        ->execute();
+        ->execute() > 0;
     }
     else {
       $variables['rendered_by_canvas'] = FALSE;

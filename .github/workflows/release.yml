@@ -1,0 +1,89 @@
+name: Release to GitHub
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract version
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+
+      - name: Get changelog from Gitea API
+        id: changelog
+        env:
+          GITEA_API: https://plexus.verdigris.nu/api/v1
+          GT_TOKEN: ${{ secrets.RELEASE_GT }}
+        run: |
+          PREV_TAG=$(curl -s "$GITEA_API/repos/paddy/hestehoj/tags?limit=100" \
+            -H "Authorization: token $GT_TOKEN" \
+            | jq -r 'map(select(.name != "'"$GITHUB_REF_NAME"'"))[0].name // empty')
+
+          if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "" ]; then
+            changelog=$(git log "${PREV_TAG}..${GITHUB_SHA}" --pretty=format:"* %s" 2>/dev/null)
+          else
+            changelog=$(git log --pretty=format:"* %s")
+          fi
+
+          echo "changelog<<EOF" >> $GITHUB_OUTPUT
+          echo "$changelog" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Create or update GitHub Release via API
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_GH }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          body=$(echo "${{ steps.changelog.outputs.changelog }}" | sed 's/"/\\"/g')
+
+          # Check if release already exists
+          existing=$(curl -sL "https://api.github.com/repos/deburca/hestehoj/releases/tags/${GITHUB_REF_NAME}" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -o /tmp/release.json -w "%{http_code}")
+
+          if [ "$existing" = "200" ]; then
+            # Update existing release
+            id=$(jq -r '.id' /tmp/release.json)
+            echo "Updating existing release #$id"
+            curl -sL \
+              -X PATCH "https://api.github.com/repos/deburca/hestehoj/releases/$id" \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -d "{
+                \"tag_name\": \"${GITHUB_REF_NAME}\",
+                \"name\": \"Release ${{ steps.version.outputs.version }}\",
+                \"body\": \"$body\",
+                \"draft\": false,
+                \"prerelease\": false
+              }" >> /tmp/release_result.log 2>&1
+          else
+            # Create new release
+            echo "Creating new release"
+            curl -sL \
+              -X POST "https://api.github.com/repos/deburca/hestehoj/releases" \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -d "{
+                \"tag_name\": \"${GITHUB_REF_NAME}\",
+                \"name\": \"Release ${{ steps.version.outputs.version }}\",
+                \"body\": \"$body\",
+                \"draft\": false,
+                \"prerelease\": false
+              }" >> /tmp/release_result.log 2>&1
+          fi
+
+      - name: Debug release result
+        if: always()
+        run: cat /tmp/release_result.log 2>/dev/null || echo "no output"

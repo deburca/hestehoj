@@ -7,8 +7,7 @@ hestehoj.settings:
       label: Color scheme
       constraints:
         Choice:
-          # @see hestehoj_form_system_theme_settings_alter()
-          - vanilla-light
-          - vanilla-dark
-          - byte-light
-          - byte-dark
+          choices:
+            # @see \Drupal\hestehoj\Hook\ThemeHooks::themeSettingsFormAlter()
+            - light
+            - dark
