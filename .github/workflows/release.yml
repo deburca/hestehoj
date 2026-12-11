@@ -32,9 +32,9 @@ jobs:
             -H "Authorization: token $GT_TOKEN")
 
           PREV_TAG=$(echo "$tags_json" | jq -r '
-            [ .[] | select(.name != "'"$GITHUB_REF_NAME"'") ] |
+            [ .[] | select(.tag_name != "'"$GITHUB_REF_NAME"'") ] |
             sort_by(.created_at) | reverse |
-            .[0].name // empty
+            .[0].tag_name // empty
           ')
 
           if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "" ]; then
