@@ -27,9 +27,15 @@ jobs:
           GITEA_API: https://plexus.verdigris.nu/api/v1
           GT_TOKEN: ${{ secrets.RELEASE_GT }}
         run: |
-          PREV_TAG=$(curl -s "$GITEA_API/repos/paddy/hestehoj/tags?limit=100" \
-            -H "Authorization: token $GT_TOKEN" \
-            | jq -r 'map(select(.name != "'"$GITHUB_REF_NAME"'"))[0].name // empty')
+          # Fetch tags from Gitea and get the latest non-current tag
+          tags_json=$(curl -s "$GITEA_API/repos/paddy/hestehoj/tags?limit=100" \
+            -H "Authorization: token $GT_TOKEN")
+
+          PREV_TAG=$(echo "$tags_json" | jq -r '
+            [ .[] | select(.name != "'"$GITHUB_REF_NAME"'") ] |
+            sort_by(.created_at) | reverse |
+            .[0].name // empty
+          ')
 
           if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "" ]; then
             changelog=$(git log "${PREV_TAG}..${GITHUB_SHA}" --pretty=format:"* %s" 2>/dev/null)
