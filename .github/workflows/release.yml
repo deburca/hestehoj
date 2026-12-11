@@ -21,30 +21,22 @@ jobs:
         id: version
         run: echo "version=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
 
-      - name: Get changelog from Gitea API
+      - name: Get changelog
         id: changelog
-        env:
-          GITEA_API: https://plexus.verdigris.nu/api/v1
-          GT_TOKEN: ${{ secrets.RELEASE_GT }}
         run: |
-          # Fetch tags from Gitea and get the latest non-current tag
-          tags_json=$(curl -s "$GITEA_API/repos/paddy/hestehoj/tags?limit=100" \
-            -H "Authorization: token $GT_TOKEN")
+          # Use git tags since checkout fetches all refs (fetch-depth: 0)
+          PREV_TAG=$(git tag -l 'v*' --sort=-version:refname | grep -v "^${GITHUB_REF_NAME}$" | head -n 1 || true)
 
-          PREV_TAG=$(echo "$tags_json" | jq -r '
-            [ .[] | select(.tag_name != "'"$GITHUB_REF_NAME"'") ] |
-            sort_by(.created_at) | reverse |
-            .[0].tag_name // empty
-          ')
-
-          if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "" ]; then
-            changelog=$(git log "${PREV_TAG}..${GITHUB_SHA}" --pretty=format:"* %s" 2>/dev/null)
+          if [ -n "$PREV_TAG" ]; then
+            changelog=$(git log "${PREV_TAG}..${GITHUB_SHA}" --pretty=format:"* %s" 2>/dev/null || echo "")
           else
-            changelog=$(git log --pretty=format:"* %s")
+            changelog=""
           fi
 
           echo "changelog<<EOF" >> $GITHUB_OUTPUT
-          echo "$changelog" >> $GITHUB_OUTPUT
+          if [ -n "$changelog" ]; then
+            echo "$changelog" >> $GITHUB_OUTPUT
+          fi
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Create or update GitHub Release via API
