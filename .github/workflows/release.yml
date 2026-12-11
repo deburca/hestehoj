@@ -85,3 +85,10 @@ jobs:
       - name: Debug release result
         if: always()
         run: cat /tmp/release_result.log 2>/dev/null || echo "no output"
+
+      - name: Push code to GitHub
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_GH }}
+        run: |
+          git remote add gh https://github.com/deburca/hestehoj.git 2>/dev/null || true
+          git push gh main --tags 2>&1 && echo "Code pushed to GitHub" || echo "Skipped (already exists or error)"
