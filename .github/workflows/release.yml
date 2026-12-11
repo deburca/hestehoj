@@ -107,5 +107,13 @@ jobs:
             [ -n "$remote_main" ] || target_branch="master"
             # Push branch then tags separately (avoids conflicts with release step)
             git push gh "${local_branch}:${target_branch}" 2>&1 && echo "Branch synced to GitHub" || echo "Branch sync failed"
-            git push gh --tags 2>&1 && echo "Tags synced to GitHub" || echo "Tag sync failed"
+            # Then push only new tags (skip existing ones)
+            for tag in $(git tag --sort=-version:refname); do
+              if ! git ls-remote --tags origin "refs/tags/${tag}" >/dev/null 2>&1; then
+                echo "Pushing tag ${tag}"
+                git push gh "refs/tags/${tag}:refs/tags/${tag}" 2>&1 || true
+              else
+                echo "Tag ${tag} already exists on GitHub, skipping"
+              fi
+            done && echo "Tags synced to GitHub" || echo "Tag sync failed"
           fi
