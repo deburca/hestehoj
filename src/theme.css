@@ -9,6 +9,8 @@
  */
 
 :root {
+  color-scheme: light;
+
   /* ------------------------------------------------------------------ *
    * Icelandic flag brand colours — single source of truth.
    * Every brand/button colour below derives from these two tokens, so
@@ -110,9 +112,10 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Icelandic flag brand colours for dark surfaces.
    * Red: same value as light mode — lightening it beyond L≈0.573 drops white-text
-   * contrast below AA (4.5:1). Still gives 4.05:1 button vs dark bg (>3:1 UI).
+   * contrast below AA (4.5:1). Still gives 3.76:1 button vs dark bg (>3:1 UI).
    * Blue: slightly lighter for dark-surface visibility; white text = 4.58:1 AA.
    * (Task 0005 contrast check; task 0006 dark-mode reconciliation.) */
   --iceland-red: oklch(0.573 0.216 21.1);
@@ -128,38 +131,38 @@
   --btn-accent-foreground: var(--iceland-blue-foreground);
 
   /* Link colour tokens — lightened for dark-bg text legibility.
-   * oklch(0.680 0.130 256.1) blue  → 6.91:1 on dark bg (AAA)
-   * oklch(0.680 0.150  21.1) red   → 6.46:1 on dark bg (AAA) */
+   * oklch(0.680 0.130 256.1) blue  → 6.40:1 on dark bg (AA)
+   * oklch(0.680 0.150  21.1) red   → 6.00:1 on dark bg (AA) */
   --link-color: oklch(0.68 0.13 256.1);
   --link-color-hover: oklch(0.68 0.15 21.1);
 
-  /* Error text: same lightened red as --link-color-hover → 6.46:1 on dark bg. */
+  /* Error text: same lightened red as --link-color-hover → 6.00:1 on dark bg. */
   --error-text: oklch(0.68 0.15 21.1);
 
-  --background: oklch(0.137 0.036 258.3);
-  --foreground: oklch(0.984 0.004 248.2);
+  --background: oklch(0.19 0.035 258.3);
+  --foreground: oklch(0.93 0.008 248.2);
 
-  --card: oklch(0.206 0.039 265.6);
-  --card-foreground: oklch(0.984 0.004 248.2);
+  --card: oklch(0.245 0.038 264);
+  --card-foreground: oklch(0.93 0.008 248.2);
 
-  --popover: oklch(0.206 0.039 265.6);
-  --popover-foreground: oklch(0.984 0.004 248.2);
+  --popover: oklch(0.245 0.038 264);
+  --popover-foreground: oklch(0.93 0.008 248.2);
 
   /* Icelandic red as primary (D2), lighter on dark surfaces. */
   --primary: var(--iceland-red);
   --primary-foreground: var(--iceland-red-foreground);
 
-  --secondary: oklch(0.291 0.018 264.2);
+  --secondary: oklch(0.31 0.022 264.2);
   --secondary-foreground: oklch(0.968 0.007 248.1);
 
-  --muted: oklch(0.291 0.018 264.2);
+  --muted: oklch(0.31 0.022 264.2);
   --muted-foreground: oklch(0.71 0.035 256.8);
 
   --destructive: var(--iceland-red);
   --destructive-foreground: var(--iceland-red-foreground);
 
-  --border: oklch(0.373 0.031 259.733);
-  --input: oklch(0.373 0.031 259.733);
+  --border: oklch(0.39 0.031 259.7);
+  --input: oklch(0.39 0.031 259.7);
   --ring: oklch(0.634 0.196 254.9);
 
   --accent: var(--iceland-blue);
@@ -184,6 +187,122 @@
   --shadow-lg: 0 1px 3px 0px oklch(0 0 0 / 0.1), 0 4px 6px -1px oklch(0 0 0 / 0.1);
   --shadow-xl: 0 1px 3px 0px oklch(0 0 0 / 0.1), 0 8px 10px -1px oklch(0 0 0 / 0.1);
   --shadow-2xl: 0 1px 3px 0px oklch(0 0 0 / 0.1), 0 12px 14px -1px oklch(0 0 0 / 0.1);
+}
+
+/* "What we offer" style cards get their own surface. */
+.dark .card-icon.bg-none {
+  background-color: var(--card);
+}
+
+/* Red headings (e.g. prices) use the lighter red for text on dark. */
+.dark :is(h1, h2, h3, h4, h5, h6).text-primary {
+  color: var(--link-color-hover);
+}
+
+/* Full-width red bands are deepened so they don't glare against the navy. */
+.dark section.bg-primary,
+.dark section > .bg-primary.absolute {
+  background-color: oklch(0.44 0.15 21.1);
+}
+
+/**
+ * "Auto" color scheme: the dark palette and rules above, applied when the
+ * visitor's system is in dark mode. Keep the two in sync.
+ */
+@media (prefers-color-scheme: dark) {
+  :root.scheme-auto {
+    color-scheme: dark;
+    /* Icelandic flag brand colours for dark surfaces.
+     * Red: same value as light mode — lightening it beyond L≈0.573 drops white-text
+     * contrast below AA (4.5:1). Still gives 3.76:1 button vs dark bg (>3:1 UI).
+     * Blue: slightly lighter for dark-surface visibility; white text = 4.58:1 AA.
+     * (Task 0005 contrast check; task 0006 dark-mode reconciliation.) */
+    --iceland-red: oklch(0.573 0.216 21.1);
+    --iceland-blue: oklch(0.559 0.196 256.8);
+    --iceland-red-foreground: oklch(0.984 0.004 248.2);
+    --iceland-blue-foreground: oklch(0.984 0.004 248.2);
+
+    --btn-primary-bg: var(--iceland-red);
+    --btn-primary-bg-hover: var(--iceland-blue);
+    --btn-primary-foreground: var(--iceland-red-foreground);
+    --btn-accent-bg: var(--iceland-blue);
+    --btn-accent-bg-hover: var(--iceland-red);
+    --btn-accent-foreground: var(--iceland-blue-foreground);
+
+    /* Link colour tokens — lightened for dark-bg text legibility.
+     * oklch(0.680 0.130 256.1) blue  → 6.40:1 on dark bg (AA)
+     * oklch(0.680 0.150  21.1) red   → 6.00:1 on dark bg (AA) */
+    --link-color: oklch(0.68 0.13 256.1);
+    --link-color-hover: oklch(0.68 0.15 21.1);
+
+    /* Error text: same lightened red as --link-color-hover → 6.00:1 on dark bg. */
+    --error-text: oklch(0.68 0.15 21.1);
+
+    --background: oklch(0.19 0.035 258.3);
+    --foreground: oklch(0.93 0.008 248.2);
+
+    --card: oklch(0.245 0.038 264);
+    --card-foreground: oklch(0.93 0.008 248.2);
+
+    --popover: oklch(0.245 0.038 264);
+    --popover-foreground: oklch(0.93 0.008 248.2);
+
+    /* Icelandic red as primary (D2), lighter on dark surfaces. */
+    --primary: var(--iceland-red);
+    --primary-foreground: var(--iceland-red-foreground);
+
+    --secondary: oklch(0.31 0.022 264.2);
+    --secondary-foreground: oklch(0.968 0.007 248.1);
+
+    --muted: oklch(0.31 0.022 264.2);
+    --muted-foreground: oklch(0.71 0.035 256.8);
+
+    --destructive: var(--iceland-red);
+    --destructive-foreground: var(--iceland-red-foreground);
+
+    --border: oklch(0.39 0.031 259.7);
+    --input: oklch(0.39 0.031 259.7);
+    --ring: oklch(0.634 0.196 254.9);
+
+    --accent: var(--iceland-blue);
+    --accent-foreground: var(--iceland-blue-foreground);
+
+    --font-sans: "Outfit", "Helvetica Neue", Arial, Helvetica, sans-serif;
+    --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    --font-mono: "Fira Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
+
+    --radius: 0.5rem;
+    --shadow-x: 0;
+    --shadow-y: 1px;
+    --shadow-blur: 3px;
+    --shadow-spread: 0px;
+    --shadow-opacity: 0.1;
+    --shadow-color: oklch(0 0 0);
+    --shadow-2xs: 0 1px 3px 0px oklch(0 0 0 / 0.05);
+    --shadow-xs: 0 1px 3px 0px oklch(0 0 0 / 0.05);
+    --shadow-sm: 0 1px 3px 0px oklch(0 0 0 / 0.1), 0 1px 2px -1px oklch(0 0 0 / 0.1);
+    --shadow: 0 1px 3px 0px oklch(0 0 0 / 0.1), 0 1px 2px -1px oklch(0 0 0 / 0.1);
+    --shadow-md: 0 1px 3px 0px oklch(0 0 0 / 0.1), 0 2px 4px -1px oklch(0 0 0 / 0.1);
+    --shadow-lg: 0 1px 3px 0px oklch(0 0 0 / 0.1), 0 4px 6px -1px oklch(0 0 0 / 0.1);
+    --shadow-xl: 0 1px 3px 0px oklch(0 0 0 / 0.1), 0 8px 10px -1px oklch(0 0 0 / 0.1);
+    --shadow-2xl: 0 1px 3px 0px oklch(0 0 0 / 0.1), 0 12px 14px -1px oklch(0 0 0 / 0.1);
+  }
+
+  /* "What we offer" style cards get their own surface. */
+  .scheme-auto .card-icon.bg-none {
+    background-color: var(--card);
+  }
+
+  /* Red headings (e.g. prices) use the lighter red for text on dark. */
+  .scheme-auto :is(h1, h2, h3, h4, h5, h6).text-primary {
+    color: var(--link-color-hover);
+  }
+
+  /* Full-width red bands are deepened so they don't glare against the navy. */
+  .scheme-auto section.bg-primary,
+  .scheme-auto section > .bg-primary.absolute {
+    background-color: oklch(0.44 0.15 21.1);
+  }
 }
 
 /**

@@ -11,3 +11,4 @@ hestehoj.settings:
             # @see \Drupal\hestehoj\Hook\ThemeHooks::themeSettingsFormAlter()
             - light
             - dark
+            - auto
